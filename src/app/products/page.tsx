@@ -34,11 +34,16 @@ function ProductsContent() {
 
   const [products, setProducts] = useState<Product[]>([])
   const [loadingProducts, setLoadingProducts] = useState(true)
+  const [visibleCount, setVisibleCount] = useState(12)
 
   const [reviews, setReviews] = useState<Review[]>([])
   const [newName, setNewName] = useState('')
   const [newComment, setNewComment] = useState('')
   const [isAdmin, setIsAdmin] = useState(false)
+
+  useEffect(() => {
+    setVisibleCount(12)
+  }, [categoryParam, subCategoryParam, searchQuery])
 
   useEffect(() => {
     const loadProducts = async () => {
@@ -182,6 +187,8 @@ function ProductsContent() {
     return p.category.toLowerCase() === categoryParam.toLowerCase()
   })
 
+  const displayedProducts = filteredProducts.slice(0, visibleCount)
+
   const handleAddReview = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!newName.trim() || !newComment.trim()) return
@@ -295,75 +302,91 @@ function ProductsContent() {
               <h4 className="font-bold text-zinc-800 text-xs uppercase">Belum ada produk untuk kategori ini.</h4>
             </div>
           ) : (
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-6">
-              {filteredProducts.map((prod) => {
-                return (
-                  <Link
-                    key={prod.id}
-                    href={`/products/${prod.id}`}
-                    className="group bg-white flex flex-col justify-between cursor-pointer space-y-2 pb-3"
-                  >
-                    {/* Foto Produk Kotak Bersih dengan Multi-Foto Preview (jika ada foto kedua) */}
-                    <div className="relative aspect-square bg-zinc-100 rounded-xl overflow-hidden border border-zinc-100">
-                      {prod.image && (
-                        <img
-                          src={prod.image}
-                          alt={prod.title}
-                          className={`w-full h-full object-cover group-hover:scale-105 transition duration-500 ease-out ${prod.image_secondary ? 'group-hover:opacity-0 absolute inset-0' : ''}`}
-                        />
-                      )}
-                      {prod.image_secondary && (
-                        <img
-                          src={prod.image_secondary}
-                          alt={`${prod.title} 2`}
-                          className="w-full h-full object-cover opacity-0 group-hover:opacity-100 transition duration-500 ease-out absolute inset-0"
-                        />
-                      )}
-                      <span className="absolute top-2 left-2 bg-black text-white text-[8px] font-black px-2 py-0.5 rounded-full uppercase tracking-wider z-10">
-                        {prod.category}
-                      </span>
-                    </div>
-
-                    {/* Detail Teks Retail */}
-                    <div className="space-y-1.5 px-0.5">
-                      {/* PAMFLET WARNA DI CARD LOBBY */}
-                      {prod.colors && Array.isArray(prod.colors) && prod.colors.length > 0 && (
-                        <div className="flex items-center gap-1.5 py-0.5">
-                          {prod.colors.map((hex: string, i: number) => (
-                            <span
-                              key={i}
-                              className="w-3 h-3 rounded-full border border-zinc-300 shadow-sm"
-                              style={{ backgroundColor: hex }}
-                              title={hex}
-                            />
-                          ))}
-                        </div>
-                      )}
-
-                      <h4 className="font-semibold text-xs md:text-sm text-zinc-900 line-clamp-2 leading-tight group-hover:underline">
-                        {prod.title}
-                      </h4>
-
-                      <div className="flex items-baseline gap-2 pt-0.5">
-                        <span className="text-xs md:text-sm font-black text-zinc-950">{prod.price}</span>
-                        {prod.originalPrice && (
-                          <span className="text-[10px] text-zinc-400 line-through font-medium">{prod.originalPrice}</span>
+            <>
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-6">
+                {displayedProducts.map((prod) => {
+                  return (
+                    <Link
+                      key={prod.id}
+                      href={`/products/${prod.id}`}
+                      className="group bg-white flex flex-col justify-between cursor-pointer space-y-2 pb-3"
+                    >
+                      {/* Foto Produk Kotak Bersih dengan Multi-Foto Preview (jika ada foto kedua) */}
+                      <div className="relative aspect-square bg-zinc-100 rounded-xl overflow-hidden border border-zinc-100">
+                        {prod.image && (
+                          <img
+                            src={prod.image}
+                            alt={prod.title}
+                            decoding="async"
+                            className={`w-full h-full object-cover group-hover:scale-105 transition duration-500 ease-out ${prod.image_secondary ? 'group-hover:opacity-0 absolute inset-0' : ''}`}
+                          />
                         )}
-                      </div>
-
-                      <div className="flex items-center justify-between pt-1">
-                        <div className="flex items-center gap-1 text-[10px] text-zinc-500 font-bold">
-                          <span className="text-yellow-500">★</span> 4.8
-                        </div>
-                        <span className="bg-zinc-900 group-hover:bg-black text-white text-[9px] font-bold px-2.5 py-1.5 rounded-lg uppercase tracking-wider transition">
-                          DETAIL ➔
+                        {prod.image_secondary && (
+                          <img
+                            src={prod.image_secondary}
+                            alt={`${prod.title} 2`}
+                            decoding="async"
+                            className="w-full h-full object-cover opacity-0 group-hover:opacity-100 transition duration-500 ease-out absolute inset-0"
+                          />
+                        )}
+                        <span className="absolute top-2 left-2 bg-black text-white text-[8px] font-black px-2 py-0.5 rounded-full uppercase tracking-wider z-10">
+                          {prod.category}
                         </span>
                       </div>
-                    </div>
-                  </Link>
-                )
-              })}
-            </div>
+
+                      {/* Detail Teks Retail */}
+                      <div className="space-y-1.5 px-0.5">
+                        {/* PAMFLET WARNA DI CARD LOBBY */}
+                        {prod.colors && Array.isArray(prod.colors) && prod.colors.length > 0 && (
+                          <div className="flex items-center gap-1.5 py-0.5">
+                            {prod.colors.map((hex: string, i: number) => (
+                              <span
+                                key={i}
+                                className="w-3 h-3 rounded-full border border-zinc-300 shadow-sm"
+                                style={{ backgroundColor: hex }}
+                                title={hex}
+                              />
+                            ))}
+                          </div>
+                        )}
+
+                        <h4 className="font-semibold text-xs md:text-sm text-zinc-900 line-clamp-2 leading-tight group-hover:underline">
+                          {prod.title}
+                        </h4>
+
+                        <div className="flex items-baseline gap-2 pt-0.5">
+                          <span className="text-xs md:text-sm font-black text-zinc-950">{prod.price}</span>
+                          {prod.originalPrice && (
+                            <span className="text-[10px] text-zinc-400 line-through font-medium">{prod.originalPrice}</span>
+                          )}
+                        </div>
+
+                        <div className="flex items-center justify-between pt-1">
+                          <div className="flex items-center gap-1 text-[10px] text-zinc-500 font-bold">
+                            <span className="text-yellow-500">★</span> 4.8
+                          </div>
+                          <span className="bg-zinc-900 group-hover:bg-black text-white text-[9px] font-bold px-2.5 py-1.5 rounded-lg uppercase tracking-wider transition">
+                            DETAIL ➔
+                          </span>
+                        </div>
+                      </div>
+                    </Link>
+                  )
+                })}
+              </div>
+
+              {visibleCount < filteredProducts.length && (
+                <div className="pt-4 text-center">
+                  <button
+                    type="button"
+                    onClick={() => setVisibleCount((prev) => prev + 12)}
+                    className="bg-zinc-900 hover:bg-black text-white text-xs font-bold px-6 py-2.5 rounded-xl uppercase tracking-wider transition cursor-pointer"
+                  >
+                    Muat Lebih Banyak ({filteredProducts.length - visibleCount} lagi)
+                  </button>
+                </div>
+              )}
+            </>
           )}
         </div>
 
