@@ -15,6 +15,7 @@ function CustomStudioContent() {
   const [selectedSize, setSelectedSize] = useState('L')
   const [quantity, setQuantity] = useState(1)
   const [apparelType, setApparelType] = useState('kaos')
+  const [productionNote, setProductionNote] = useState('')
 
   const [viewSide, setViewSide] = useState<'front' | 'back'>('front')
   const [uploadedFileFront, setUploadedFileFront] = useState<File | null>(null)
@@ -114,6 +115,7 @@ function CustomStudioContent() {
         frontDesignImage: compressedFront,
         backDesignImage: compressedBack,
         fileName: `Depan: ${uploadedFileFront ? uploadedFileFront.name : 'Tidak ada'} | Belakang: ${uploadedFileBack ? uploadedFileBack.name : 'Tidak ada'}`,
+        productionNote: productionNote.trim(),
         category: apparelType
       }
 
@@ -355,6 +357,20 @@ function CustomStudioContent() {
                     {uploadedFileBack ? `✓ ${uploadedFileBack.name}` : 'Klik untuk upload desain BELAKANG'}
                   </p>
                 </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="block text-[11px] font-bold text-zinc-400 uppercase">
+                  📝 Catatan Produksi (Opsional)
+                </label>
+                <textarea
+                  rows={2}
+                  value={productionNote}
+                  onChange={(e) => setProductionNote(e.target.value)}
+                  maxLength={300}
+                  placeholder="Contoh: Sablon dada kiri ±10 cm, warna tinta putih pekat..."
+                  className="w-full bg-zinc-950 border border-zinc-800 rounded-xl p-2.5 text-xs text-white placeholder:text-zinc-600 focus:outline-none focus:border-zinc-500 resize-none"
+                />
               </div>
             </div>
 

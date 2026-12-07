@@ -35,6 +35,7 @@ function ProductsContent() {
   const [products, setProducts] = useState<Product[]>([])
   const [loadingProducts, setLoadingProducts] = useState(true)
   const [visibleCount, setVisibleCount] = useState(12)
+  const [sortBy, setSortBy] = useState<'default' | 'price-asc' | 'price-desc'>('default')
 
   const [reviews, setReviews] = useState<Review[]>([])
   const [newName, setNewName] = useState('')
@@ -144,6 +145,11 @@ function ProductsContent() {
     { name: 'Topi', value: 'Topi' }
   ]
 
+  const parsePriceNumber = (priceStr: string) => {
+    const digits = (priceStr || '').replace(/[^\d]/g, '')
+    return digits ? parseInt(digits, 10) : 0
+  }
+
   const filteredProducts = products.filter((p) => {
     if (searchQuery) {
       return p.title.toLowerCase().includes(searchQuery.toLowerCase())
@@ -188,7 +194,13 @@ function ProductsContent() {
     return p.category.toLowerCase() === categoryParam.toLowerCase()
   })
 
-  const displayedProducts = filteredProducts.slice(0, visibleCount)
+  const sortedProducts = [...filteredProducts].sort((a, b) => {
+    if (sortBy === 'price-asc') return parsePriceNumber(a.price) - parsePriceNumber(b.price)
+    if (sortBy === 'price-desc') return parsePriceNumber(b.price) - parsePriceNumber(a.price)
+    return 0
+  })
+
+  const displayedProducts = sortedProducts.slice(0, visibleCount)
 
   const handleAddReview = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -280,16 +292,27 @@ function ProductsContent() {
           </div>
         )}
 
-        {/* Header Kategori */}
-        <div className="flex justify-between items-baseline pt-2">
+        {/* Header Kategori & Sortir */}
+        <div className="flex flex-wrap justify-between items-baseline gap-3 pt-2">
           <h1 className="text-xl md:text-3xl font-black uppercase tracking-tight text-zinc-900">
             {searchQuery
               ? `Pencarian: "${searchQuery}"`
               : `${categoryParam} ${subCategoryParam !== 'Semua' ? `> ${subCategoryParam}` : ''}`}
           </h1>
-          <span className="text-xs font-bold text-zinc-400">
-            Menampilkan {displayedProducts.length} dari {filteredProducts.length} Produk
-          </span>
+          <div className="flex items-center gap-3">
+            <select
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value as 'default' | 'price-asc' | 'price-desc')}
+              className="bg-zinc-50 border border-zinc-200 rounded-xl px-3 py-1.5 text-xs font-bold text-zinc-800 focus:outline-none cursor-pointer"
+            >
+              <option value="default">Urutan: Terbaru</option>
+              <option value="price-asc">Harga: Terendah ke Tertinggi</option>
+              <option value="price-desc">Harga: Tertinggi ke Terendah</option>
+            </select>
+            <span className="text-xs font-bold text-zinc-400">
+              Menampilkan {displayedProducts.length} dari {filteredProducts.length} Produk
+            </span>
+          </div>
         </div>
 
         {/* Grid Katalog Produk */}
@@ -402,6 +425,40 @@ function ProductsContent() {
             </>
           )}
         </div>
+
+        {/* Rekomendasi Produk Lainnya */}
+        {products.length > 0 && (
+          <div className="border-t border-zinc-200 pt-12 space-y-5 mt-14">
+            <h3 className="text-xs md:text-sm font-black uppercase tracking-widest text-zinc-900">
+              Rekomendasi Produk Lainnya
+            </h3>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-5">
+              {products.slice(0, 4).map((rec) => (
+                <Link
+                  key={`rec-${rec.id}`}
+                  href={`/products/${rec.id}`}
+                  className="group bg-zinc-50 hover:bg-zinc-100 rounded-xl p-2.5 border border-zinc-200/70 transition space-y-2"
+                >
+                  <div className="aspect-square bg-white rounded-lg overflow-hidden">
+                    {rec.image && (
+                      <img
+                        src={rec.image}
+                        alt={rec.title}
+                        loading="lazy"
+                        decoding="async"
+                        className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+                      />
+                    )}
+                  </div>
+                  <div className="space-y-0.5">
+                    <p className="text-xs font-bold text-zinc-900 line-clamp-1">{rec.title}</p>
+                    <p className="text-xs font-black text-zinc-700">{rec.price}</p>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </div>
+        )}
 
         {/* Ulasan Pelanggan */}
         <div className="border-t border-zinc-200 pt-16 space-y-8 mt-20">
