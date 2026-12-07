@@ -502,11 +502,10 @@ function SceneCapture({ onReady }: { onReady: React.MutableRefObject<(() => void
   useEffect(() => {
     onReady.current = () => {
       try {
-        // Pastikan latar belakang webgl dibersihkan dengan alpha transparan (0)
         gl.setClearColor(0x000000, 0)
         gl.clear()
         gl.render(scene, camera)
-        
+
         const dataUrl = gl.domElement.toDataURL('image/png')
         const link = document.createElement('a')
         link.href = dataUrl
@@ -560,21 +559,21 @@ export default function Mockup3D({
   }, [onDownloadRef])
 
   return (
-    <div className="w-full h-full flex flex-col items-center justify-center relative bg-zinc-900/50 rounded-3xl p-4 border border-zinc-800 overflow-hidden shadow-2xl">
-      <div className="absolute top-4 left-6 z-10 flex items-center gap-2">
+    <div className="w-full flex flex-col items-center justify-center relative bg-zinc-900/50 rounded-3xl p-3 sm:p-4 border border-zinc-800 shadow-2xl">
+      <div className="w-full flex items-center gap-2 mb-2 px-1">
         <span className="w-2 h-2 rounded-full bg-red-600 animate-pulse"></span>
         <span className="text-[10px] font-black uppercase tracking-widest text-zinc-400">
           DSCPL WEARS 3D Studio ({apparelType.toUpperCase()})
         </span>
       </div>
 
-      <div className="w-full h-[480px] cursor-grab active:cursor-grabbing flex items-center justify-center">
+      <div className="w-full h-[320px] sm:h-[420px] lg:h-[480px] cursor-grab active:cursor-grabbing flex items-center justify-center rounded-2xl overflow-hidden">
         <ModelErrorBoundary key={apparelType} label={apparelType}>
-          <Canvas 
+          <Canvas
             camera={{ position: [0, 0, 4], fov: 45 }}
             gl={{ preserveDrawingBuffer: true, alpha: true, antialias: true }}
             onCreated={({ gl }) => {
-              gl.setClearColor(0x000000, 0) // Menyetel clear color canvas WebGL murni transparan (alpha: 0)
+              gl.setClearColor(0x000000, 0)
             }}
           >
             <ambientLight intensity={1.5} />
@@ -583,14 +582,21 @@ export default function Mockup3D({
             <React.Suspense fallback={null}>
               <ApparelModel apparelType={apparelType} color={color} designs={designs} controlsRef={controlsRef} />
             </React.Suspense>
-            <OrbitControls ref={controlsRef} enableZoom={true} minDistance={2} maxDistance={6} target={[0, 0, 0]} />
+            <OrbitControls
+              ref={controlsRef}
+              enableZoom={true}
+              enablePan={false}
+              minDistance={2}
+              maxDistance={6}
+              target={[0, 0, 0]}
+            />
             <CameraRig viewSide={viewSide} controlsRef={controlsRef} />
             <SceneCapture onReady={internalDownloadRef} />
           </Canvas>
         </ModelErrorBoundary>
       </div>
 
-      <div className="absolute bottom-4 text-center text-[10px] font-bold text-zinc-500 uppercase tracking-wider bg-black/60 px-4 py-1.5 rounded-full backdrop-blur-md border border-zinc-800">
+      <div className="mt-2.5 text-center text-[10px] font-bold text-zinc-400 uppercase tracking-wider bg-black/60 px-3.5 py-1.5 rounded-full backdrop-blur-md border border-zinc-800">
         Seret desain untuk memindahkan • Seret baju untuk memutar • Scroll untuk Zoom
       </div>
     </div>
