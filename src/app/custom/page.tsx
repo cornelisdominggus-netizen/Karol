@@ -1,10 +1,9 @@
 'use client'
 
-import { Suspense, useState, useEffect, useMemo } from 'react'
-import { useParams, useRouter } from 'next/navigation'
+import { Suspense, useState, useMemo } from 'react'
+import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import dynamic from 'next/dynamic'
-import { supabase } from '@/lib/supabase'
 
 const Mockup3D = dynamic(() => import('@/components/Mockup3D'), { ssr: false })
 
@@ -12,14 +11,11 @@ function CustomStudioContent() {
   const router = useRouter()
   const productId = 'custom-studio'
 
-  const [dbProduct, setDbProduct] = useState<any>(null)
-  const [loadingDb, setLoadingDb] = useState(false)
-
   const [selectedColor, setSelectedColor] = useState('#ffffff')
   const [selectedSize, setSelectedSize] = useState('L')
   const [quantity, setQuantity] = useState(1)
   const [apparelType, setApparelType] = useState('kaos')
-  
+
   const [viewSide, setViewSide] = useState<'front' | 'back'>('front')
   const [uploadedFileFront, setUploadedFileFront] = useState<File | null>(null)
   const [previewImageFront, setPreviewImageFront] = useState<string | null>(null)
@@ -135,19 +131,19 @@ function CustomStudioContent() {
   }
 
   return (
-    <main className="min-h-screen bg-zinc-950 text-white py-6 px-4 sm:px-6 md:px-10 selection:bg-white selection:text-black">
+    <main className="min-h-screen bg-zinc-950 text-white pt-6 pb-32 lg:pb-12 px-4 sm:px-6 md:px-10 selection:bg-white selection:text-black overflow-x-hidden">
       <div className="max-w-7xl mx-auto space-y-6">
-        
+
         <div className="text-xs font-semibold text-zinc-500 uppercase tracking-wider">
           <Link href="/" className="hover:text-white">Beranda</Link> / <span className="text-zinc-300 font-bold">Custom Studio</span>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          
-          <div className="lg:col-span-7 bg-zinc-900 border border-zinc-800 rounded-3xl p-4 shadow-2xl flex flex-col sticky top-6">
+
+          <div className="lg:col-span-7 bg-zinc-900 border border-zinc-800 rounded-3xl p-4 shadow-2xl flex flex-col relative z-0 lg:sticky lg:top-6">
             <div className="flex flex-wrap justify-between items-center mb-3 px-2 z-10 gap-2">
               <span className="text-xs font-black uppercase tracking-widest text-zinc-400 flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-red-600 animate-pulse"></span> 
+                <span className="w-2 h-2 rounded-full bg-red-600 animate-pulse"></span>
                 Studio 3D Mockup ({apparelType.toUpperCase()})
               </span>
 
@@ -173,10 +169,10 @@ function CustomStudioContent() {
               </div>
             </div>
 
-            <div className="w-full h-[550px] flex items-center justify-center rounded-2xl bg-zinc-950/80 border border-zinc-800 overflow-hidden relative">
-              <Mockup3D 
-                apparelType={apparelType} 
-                color={selectedColor} 
+            <div className="w-full h-[340px] sm:h-[440px] lg:h-[520px] flex items-center justify-center rounded-2xl bg-zinc-950/80 border border-zinc-800 overflow-hidden relative">
+              <Mockup3D
+                apparelType={apparelType}
+                color={selectedColor}
                 designs={currentDesigns}
                 viewSide={viewSide}
               />
@@ -186,8 +182,8 @@ function CustomStudioContent() {
             </span>
           </div>
 
-          <div className="lg:col-span-5 bg-zinc-900 border border-zinc-800 p-6 sm:p-8 rounded-3xl shadow-2xl space-y-6">
-            
+          <div className="lg:col-span-5 bg-zinc-900 border border-zinc-800 p-6 sm:p-8 rounded-3xl shadow-2xl space-y-6 relative z-10">
+
             <div className="space-y-1 border-b border-zinc-800 pb-4">
               <h1 className="text-xl sm:text-2xl font-black uppercase tracking-tight text-white">
                 {productTitle}
@@ -202,18 +198,18 @@ function CustomStudioContent() {
               <span className="text-xs font-black uppercase tracking-wider text-zinc-300 block">
                 Sesuaikan Posisi & Skala Desain
               </span>
-              
+
               <div className="space-y-1">
                 <div className="flex justify-between text-[11px] font-bold text-zinc-400">
                   <span>Ukuran (Scale)</span>
                   <span>{Math.round(designScale * 100)}%</span>
                 </div>
-                <input 
-                  type="range" 
-                  min="0.3" 
-                  max="1.5" 
-                  step="0.05" 
-                  value={designScale} 
+                <input
+                  type="range"
+                  min="0.3"
+                  max="1.5"
+                  step="0.05"
+                  value={designScale}
                   onChange={(e) => setDesignScale(parseFloat(e.target.value))}
                   className="w-full accent-red-600 cursor-pointer"
                 />
@@ -224,12 +220,12 @@ function CustomStudioContent() {
                   <span>Geser Kiri / Kanan</span>
                   <span>{positionX.toFixed(2)}</span>
                 </div>
-                <input 
-                  type="range" 
-                  min="-0.5" 
-                  max="0.5" 
-                  step="0.05" 
-                  value={positionX} 
+                <input
+                  type="range"
+                  min="-0.5"
+                  max="0.5"
+                  step="0.05"
+                  value={positionX}
                   onChange={(e) => setPositionX(parseFloat(e.target.value))}
                   className="w-full accent-red-600 cursor-pointer"
                 />
@@ -240,12 +236,12 @@ function CustomStudioContent() {
                   <span>Geser Atas / Bawah</span>
                   <span>{positionY.toFixed(2)}</span>
                 </div>
-                <input 
-                  type="range" 
-                  min="-0.5" 
-                  max="0.8" 
-                  step="0.05" 
-                  value={positionY} 
+                <input
+                  type="range"
+                  min="-0.5"
+                  max="0.8"
+                  step="0.05"
+                  value={positionY}
                   onChange={(e) => setPositionY(parseFloat(e.target.value))}
                   className="w-full accent-red-600 cursor-pointer"
                 />
@@ -261,8 +257,8 @@ function CustomStudioContent() {
                     type="button"
                     onClick={() => setApparelType(type)}
                     className={`py-2.5 rounded-xl text-xs font-bold uppercase transition border cursor-pointer ${
-                      apparelType === type 
-                        ? 'bg-white text-black border-white shadow' 
+                      apparelType === type
+                        ? 'bg-white text-black border-white shadow'
                         : 'bg-zinc-950 text-zinc-400 border-zinc-800 hover:text-white'
                     }`}
                   >
@@ -301,8 +297,8 @@ function CustomStudioContent() {
                     type="button"
                     onClick={() => setSelectedSize(size)}
                     className={`py-2 rounded-xl text-xs font-bold uppercase transition border cursor-pointer ${
-                      selectedSize === size 
-                        ? 'bg-white text-black border-white shadow' 
+                      selectedSize === size
+                        ? 'bg-white text-black border-white shadow'
                         : 'bg-zinc-950 text-zinc-400 border-zinc-800 hover:text-white'
                     }`}
                   >
@@ -321,7 +317,7 @@ function CustomStudioContent() {
                 <label className="block text-[11px] font-bold text-zinc-400 uppercase">
                   📁 Desain Sisi Depan
                 </label>
-                <div 
+                <div
                   onClick={() => setViewSide('front')}
                   className={`border-2 border-dashed rounded-2xl p-3 text-center bg-zinc-950 transition relative cursor-pointer ${
                     viewSide === 'front' ? 'border-white bg-zinc-900' : 'border-zinc-700 hover:border-zinc-400'
@@ -343,7 +339,7 @@ function CustomStudioContent() {
                 <label className="block text-[11px] font-bold text-zinc-400 uppercase">
                   📁 Desain Sisi Belakang
                 </label>
-                <div 
+                <div
                   onClick={() => setViewSide('back')}
                   className={`border-2 border-dashed rounded-2xl p-3 text-center bg-zinc-950 transition relative cursor-pointer ${
                     viewSide === 'back' ? 'border-white bg-zinc-900' : 'border-zinc-700 hover:border-zinc-400'
