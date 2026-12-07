@@ -43,6 +43,7 @@ function ProductsContent() {
 
   useEffect(() => {
     setVisibleCount(12)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
   }, [categoryParam, subCategoryParam, searchQuery])
 
   useEffect(() => {
@@ -154,7 +155,7 @@ function ProductsContent() {
     const title = (p.title || '').toLowerCase()
 
     if (categoryParam === 'Polosan') {
-      const isPolosanGroup = 
+      const isPolosanGroup =
         cat.includes('kaos') ||
         cat.includes('oversized') ||
         cat.includes('oversize') ||
@@ -236,7 +237,6 @@ function ProductsContent() {
   return (
     <main className="min-h-screen bg-white text-black py-6 px-3 md:px-10 selection:bg-black selection:text-white">
       <div className="max-w-7xl mx-auto space-y-6">
-        
         {/* Kategori Utama Horizontal Scroll */}
         <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none border-b border-zinc-100">
           {categoriesList.map((cat, idx) => {
@@ -246,8 +246,8 @@ function ProductsContent() {
                 key={idx}
                 onClick={() => router.push(`/products?category=${encodeURIComponent(cat.value)}&sub=Semua`)}
                 className={`whitespace-nowrap px-4 py-2 text-xs font-bold uppercase transition cursor-pointer ${
-                  isActive 
-                    ? 'text-black border-b-2 border-black -mb-[9px]' 
+                  isActive
+                    ? 'text-black border-b-2 border-black -mb-[9px]'
                     : 'text-zinc-500 hover:text-black'
                 }`}
               >
@@ -283,10 +283,12 @@ function ProductsContent() {
         {/* Header Kategori */}
         <div className="flex justify-between items-baseline pt-2">
           <h1 className="text-xl md:text-3xl font-black uppercase tracking-tight text-zinc-900">
-            {searchQuery ? `Pencarian: "${searchQuery}"` : `${categoryParam} ${subCategoryParam !== 'Semua' ? `> ${subCategoryParam}` : ''}`}
+            {searchQuery
+              ? `Pencarian: "${searchQuery}"`
+              : `${categoryParam} ${subCategoryParam !== 'Semua' ? `> ${subCategoryParam}` : ''}`}
           </h1>
           <span className="text-xs font-bold text-zinc-400">
-            {filteredProducts.length} Produk
+            Menampilkan {displayedProducts.length} dari {filteredProducts.length} Produk
           </span>
         </div>
 
@@ -304,27 +306,31 @@ function ProductsContent() {
           ) : (
             <>
               <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-6">
-                {displayedProducts.map((prod) => {
+                {displayedProducts.map((prod, index) => {
+                  const shouldLazyLoad = index >= 8
                   return (
                     <Link
                       key={prod.id}
                       href={`/products/${prod.id}`}
                       className="group bg-white flex flex-col justify-between cursor-pointer space-y-2 pb-3"
                     >
-                      {/* Foto Produk Kotak Bersih dengan Multi-Foto Preview (jika ada foto kedua) */}
                       <div className="relative aspect-square bg-zinc-100 rounded-xl overflow-hidden border border-zinc-100">
                         {prod.image && (
                           <img
                             src={prod.image}
                             alt={prod.title}
+                            loading={shouldLazyLoad ? 'lazy' : 'eager'}
                             decoding="async"
-                            className={`w-full h-full object-cover group-hover:scale-105 transition duration-500 ease-out ${prod.image_secondary ? 'group-hover:opacity-0 absolute inset-0' : ''}`}
+                            className={`w-full h-full object-cover group-hover:scale-105 transition duration-500 ease-out ${
+                              prod.image_secondary ? 'group-hover:opacity-0 absolute inset-0' : ''
+                            }`}
                           />
                         )}
                         {prod.image_secondary && (
                           <img
                             src={prod.image_secondary}
                             alt={`${prod.title} 2`}
+                            loading="lazy"
                             decoding="async"
                             className="w-full h-full object-cover opacity-0 group-hover:opacity-100 transition duration-500 ease-out absolute inset-0"
                           />
@@ -334,9 +340,7 @@ function ProductsContent() {
                         </span>
                       </div>
 
-                      {/* Detail Teks Retail */}
                       <div className="space-y-1.5 px-0.5">
-                        {/* PAMFLET WARNA DI CARD LOBBY */}
                         {prod.colors && Array.isArray(prod.colors) && prod.colors.length > 0 && (
                           <div className="flex items-center gap-1.5 py-0.5">
                             {prod.colors.map((hex: string, i: number) => (
@@ -357,7 +361,9 @@ function ProductsContent() {
                         <div className="flex items-baseline gap-2 pt-0.5">
                           <span className="text-xs md:text-sm font-black text-zinc-950">{prod.price}</span>
                           {prod.originalPrice && (
-                            <span className="text-[10px] text-zinc-400 line-through font-medium">{prod.originalPrice}</span>
+                            <span className="text-[10px] text-zinc-400 line-through font-medium">
+                              {prod.originalPrice}
+                            </span>
                           )}
                         </div>
 
@@ -376,13 +382,20 @@ function ProductsContent() {
               </div>
 
               {visibleCount < filteredProducts.length && (
-                <div className="pt-4 text-center">
+                <div className="pt-4 flex flex-wrap items-center justify-center gap-3">
                   <button
                     type="button"
                     onClick={() => setVisibleCount((prev) => prev + 12)}
                     className="bg-zinc-900 hover:bg-black text-white text-xs font-bold px-6 py-2.5 rounded-xl uppercase tracking-wider transition cursor-pointer"
                   >
                     Muat Lebih Banyak ({filteredProducts.length - visibleCount} lagi)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setVisibleCount(filteredProducts.length)}
+                    className="bg-white hover:bg-zinc-100 text-zinc-800 border border-zinc-300 text-xs font-bold px-5 py-2.5 rounded-xl uppercase tracking-wider transition cursor-pointer"
+                  >
+                    Tampilkan Semua
                   </button>
                 </div>
               )}
@@ -399,7 +412,10 @@ function ProductsContent() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             <div className="space-y-4 max-h-[380px] overflow-y-auto pr-2">
               {reviews.map((rev) => (
-                <div key={rev.id} className="bg-zinc-50 p-4 rounded-xl border border-zinc-200/60 flex justify-between items-start gap-4">
+                <div
+                  key={rev.id}
+                  className="bg-zinc-50 p-4 rounded-xl border border-zinc-200/60 flex justify-between items-start gap-4"
+                >
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
                       <span className="font-bold text-xs text-zinc-900">{rev.name}</span>
@@ -420,7 +436,10 @@ function ProductsContent() {
               ))}
             </div>
 
-            <form onSubmit={handleAddReview} className="bg-zinc-50 p-6 rounded-xl border border-zinc-200/60 space-y-3 text-xs">
+            <form
+              onSubmit={handleAddReview}
+              className="bg-zinc-50 p-6 rounded-xl border border-zinc-200/60 space-y-3 text-xs"
+            >
               <h4 className="font-bold text-zinc-900 uppercase">Tulis Ulasan Anda</h4>
               <input
                 type="text"
@@ -449,7 +468,6 @@ function ProductsContent() {
             </form>
           </div>
         </div>
-
       </div>
     </main>
   )
@@ -457,7 +475,13 @@ function ProductsContent() {
 
 export default function ProductsPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-white text-black flex items-center justify-center text-xs font-bold">Memuat halaman...</div>}>
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-white text-black flex items-center justify-center text-xs font-bold">
+          Memuat halaman...
+        </div>
+      }
+    >
       <ProductsContent />
     </Suspense>
   )
